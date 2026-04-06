@@ -1,0 +1,28 @@
+services:
+  controller:
+    build: .
+    hostname: controller
+    command: ["slurmctld", "-D"]
+    volumes:
+      - ./data:/data:ro
+    networks:
+      - slurm_net
+
+  worker:
+    build: .
+    hostname: worker
+    privileged: true
+    cgroup_parent: system.slice
+    cgroup: host
+    command: ["slurmd", "-D", "-Z", "-N", "worker", "--conf", "Feature=dynamic"]
+    volumes:
+      - ./data:/data:ro
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    networks:
+      - slurm_net
+    depends_on:
+      - controller
+
+networks:
+  slurm_net:
+    driver: bridge
